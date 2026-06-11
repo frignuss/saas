@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSleep AI Studio - Premium Video Automation</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <!-- TOP HEADER -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-microchip"></i>
+                <span>DEEPSLEEP_AI_STUDIO</span>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>SYSTEM STATUS: <span id="sys-status" class="ready">READY_TO_RENDER</span></span>
+            </div>
+        </header>
+
+        <!-- MAIN TABS -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchMode('general')">
+                <i class="fas fa-film"></i> GENEL VİDEO
+            </div>
+            <div class="tab book-tab" onclick="switchMode('book')">
+                <i class="fas fa-book-open"></i> KİTAP ÖZETİ
+            </div>
+            <div class="tab peace-tab" onclick="switchMode('peace')">
+                <i class="fas fa-leaf"></i> HUZURLU VİDEO
+            </div>
+        </div>
+
+        <main>
+            <!-- 1. MODE: GENERAL VIDEO -->
+            <div id="general-mode" class="mode-content active">
+                <div class="glass-card">
+                    <div class="card-title"><i class="fas fa-pen-nib"></i> Video Ayarları</div>
+
+                    <div class="form-group">
+                        <label for="videoTitle">VİDEO BAŞLIĞI / ANA KONU</label>
+                        <input type="text" id="videoTitle" placeholder="Örn: Derin uyku için kozmik bir yolculuk..."
+                            autocomplete="off">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="visualSource">VİDEO KAYNAĞI</label>
+                            <select id="visualSource">
+                                <option value="flux" selected>AI Visual (Flux.1 Premium)</option>
+                                <option value="pexels">Stock Video (Pexels)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="visualStyle">GÖRSEL STİL (SANATSAL)</label>
+                            <select id="visualStyle">
+                                <option value="cinematic" selected>Sinematik (Ultra HD)</option>
+                                <option value="abstract">Soyut / Minimalist</option>
+                                <option value="nature">Doğa / Manzara</option>
+                                <option value="space">Uzay / Kozmik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="visualQuery">GÖRSEL TEMA (GLOBAL)</label>
+                        <input type="text" id="visualQuery"
+                            value="Cosmic relaxation, nebulae and soft stars, floating in a peaceful galaxy, cinematic lighting, dream-like atmosphere"
+                            placeholder="Görsellerin genel havasını belirleyin...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MODE: BOOK SUMMARY -->
+            <div id="book-mode" class="mode-content">
+                <div class="glass-card" style="border-left: 5px solid var(--accent-book);">
+                    <div class="card-title" style="color: var(--accent-book);"><i class="fas fa-book-bookmark"></i>
+                        Kitap Özeti Sihirbazı</div>
+
+                    <div class="form-group">
+                        <label for="bookTitle">ÖZETLENECEK KİTAP ADI</label>
+                        <input type="text" id="bookTitle" placeholder="Örn: Simyacı - Paulo Coelho">
+                    </div>
+                    <div class="info-tag"
+                        style="font-size: 0.8rem; color: #888; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
+                        <i class="fas fa-circle-info"></i> Bu modda kitap kapağından esinlenen tek bir görsel ile sabit
+                        render yapılır.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. MODE: PEACEFUL VIDEO -->
+            <div id="peace-mode" class="mode-content">
+                <div class="glass-card" style="border-left: 5px solid var(--accent-success);">
+                    <div class="card-title" style="color: var(--accent-success);"><i class="fas fa-spa"></i> Meditasyon
+                        & Zen</div>
+
+                    <div class="form-group">
+                        <label for="peaceTopic">MEDİTASYON ODAĞI / NİYET</label>
+                        <input type="text" id="peaceTopic" placeholder="Örn: Stres azaltıcı nefes egzersizi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loopSelect">ZEN ARKAPLAN DÖNGÜSÜ</label>
+                        <select id="loopSelect">
+                            <option value="spiral">Dönen Spiritüel Spiral</option>
+                            <option value="galaxy">Yavaş Dönen Galaksi</option>
+                            <option value="rain">Yumuşak Yağmur Sesi ve Görüntüsü</option>
+                            <option value="waves">Okyanus Dalgaları</option>
+                            <option value="zen">Zen Bahçesi - Kum Sanatı</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHARED GLOBAL SETTINGS -->
+            <div class="glass-card shadow-lg">
+                <div class="card-title"><i class="fas fa-sliders"></i> Global Parametreler</div>
+
+                <div id="voice-settings">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="providerSelect">SES MOTORU (TTS)</label>
+                            <select id="providerSelect" onchange="updateVoiceOptions()">
+                                <option value="edge" selected>Edge TTS (Hızlı & Ücretsiz)</option>
+                                <option value="openai">OpenAI (Premium & Doğal)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="voiceSelect">SES MODELİ SEÇİMİ</label>
+                            <div style="display: flex; gap: 8px;">
+                                <select id="voiceSelect"></select>
+                                <button onclick="previewVoice(event)"
+                                    style="background: #2d2d3a; border-radius: 10px; padding: 0 15px;">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 1rem;">
+                        <div class="form-group">
+                            <label>ANLATIM HIZI: <span id="speedVal"
+                                    style="color: var(--accent-primary);">0.9x</span></label>
+                            <input type="range" id="voiceSpeed" min="0.75" max="1.25" step="0.05" value="0.9"
+                                oninput="document.getElementById('speedVal').innerText = this.value + 'x'">
+                        </div>
+                        <div class="form-group">
+                            <!-- Placeholder to keep grid balance -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="durationSelect">HEDEF VİDEO SÜRESİ</label>
+                        <select id="durationSelect">
+                            <option value="1">1 Dakika (Test Render)</option>
+                            <option value="12">12 Dakika (Kitap Özeti - Kısa)</option>
+                            <option value="15">15 Dakika (Kitap Özeti - Detaylı)</option>
+                            <option value="30" selected>30 Dakika (YouTube)</option>
+                            <option value="60">1 Saat (Standard)</option>
+                            <option value="120">2 Saat (Deep Sleep)</option>
+                        </select>
+                    </div>
+                    <!-- Empty space or other settings -->
+                </div>
+
+                <div id="lang-settings" class="grid-2" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="language">SESLENDİRME DİLİ</label>
+                        <select id="language">
+                            <option value="tr" selected>Türkçe (Native)</option>
+                            <option value="en">English (Global)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subtitle_lang">ALTYAZI DİLİ</label>
+                        <select id="subtitle_lang">
+                            <option value="same" selected>Ses ile Aynı</option>
+                            <option value="tr">Türkçe</option>
+                            <option value="en">English</option>
+                            <option value="none">Altyazı İstemiyorum</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="checkbox-group" style="margin-bottom: 1.5rem;">
+                    <input type="checkbox" id="useCache">
+                    <label for="useCache" style="margin-bottom: 0; cursor: pointer;">HİZLI ÜRETİM (Önbellekteki
+                        materyalleri kullan)</label>
+                </div>
+
+                <div class="checkbox-group" style="margin-bottom: 1.5rem;">
+                    <input type="checkbox" id="removeMusic">
+                    <label for="removeMusic" style="margin-bottom: 0; cursor: pointer;">MÜZİK KALDIRMA (Sadece ses ve altyazı)</label>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end;">
+                    <button id="generateBtn" class="btn-primary" onclick="startGeneration()">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span class="btn-text">VİDEOYU OLUŞTUR</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- THUMBNAIL STUDIO -->
+            <div class="glass-card thumb-card">
+                <div class="card-title" style="color: #e67e22;"><i class="fas fa-image"></i> Thumbnail Studio</div>
+                <div class="grid-2" style="align-items: flex-end;">
+                    <div class="form-group">
+                        <label for="thumbTitle">KAPAK RESMİ BAŞLIĞI</label>
+                        <input type="text" id="thumbTitle" placeholder="Dikkat çekici bir başlık girin...">
+                    </div>
+                    <div class="form-group">
+                        <button id="thumbBtn" class="btn-primary" onclick="createThumbnail()"
+                            style="background: var(--accent-book); width: 100%;">
+                            <i class="fas fa-paint-roller"></i> KAPAK ÜRET
+                        </button>
+                    </div>
+                </div>
+
+                <div id="thumbPreview" style="display: none; margin-top: 2rem; text-align: center;">
+                    <img id="thumbImg" src=""
+                        style="max-width: 100%; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    <div style="margin-top: 1rem;">
+                        <a id="thumbLink" href="#" target="_blank" class="download-link seo"
+                            style="background: transparent; border: 1px solid var(--accent-book);">
+                            <i class="fas fa-download"></i> Tam Çözünürlük İndir
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERMINAL SECTION -->
+            <div class="terminal-card">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                    </div>
+                    <div class="title">rendering_engine.log</div>
+                </div>
+                <div id="terminalWindow" class="terminal-window">
+                    <div class="log-line system">
+                        <span class="time">[00:00:00]</span>
+                        <span>Sistem hazır. Görev bekleniyor...</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
